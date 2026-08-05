@@ -52,9 +52,9 @@ export const projects: {
   },
   {
     id: "claude-chatbot",
-    tags: ["Python", "Claude API", "Gradio", "Deployment"],
+    tags: ["Python", "Claude API", "Gradio", "SQLite", "Telegram API"],
     featured: false,
-    link: null,
+    link: "https://github.com/Atai04/personal-ai-assistant",
   },
   {
     id: "agents-course",
