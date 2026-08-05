@@ -119,7 +119,7 @@ export const translations: Record<Language, TranslationContent> = {
       role: "Junior Python & AI Developer",
       subrole: "Embedded Systems · AI/API Integration · Web Development",
       location: "İzmir, Turkey",
-      bio: "Recent Computer Technology graduate who builds things that connect hardware, AI, and the web — from an ESP32-CAM waste sorter that thinks with Claude, to React interfaces that run in the browser. Currently expanding into frontend engineering with TypeScript and Next.js.",
+      bio: "Recent computer technologies graduate building projects at the intersection of hardware, AI, and the web — from an ESP32-CAM waste sorter with Claude to autonomous AI agents. Currently focusing on Python backend development, LLM/Claude API integrations, and building smart automated services.",
       spokenLanguages: ["Turkish", "Russian", "Kyrgyz", "English"],
     },
     sections: {
