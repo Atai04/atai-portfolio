@@ -1,14 +1,19 @@
+"use client";
+
 import { profile } from "@/lib/data";
 import TerminalPanel from "./TerminalPanel";
 import { Github, Linkedin, Mail, Briefcase } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Hero() {
+  const { t } = useLanguage();
+
   return (
     <section id="profile" className="relative pt-36 pb-24 px-6 bg-dotgrid">
       <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.1fr_0.9fr] gap-14 items-start">
         <div>
           <p className="font-mono text-xs text-amber tracking-widest mb-5">
-            PART NO. AB—2026 &nbsp;·&nbsp; REV 01 &nbsp;·&nbsp; {profile.location.toUpperCase()}
+            {t.hero.partNo} {t.profile.location.toUpperCase()}
           </p>
 
           <h1 className="font-display font-semibold text-5xl sm:text-6xl leading-[1.05] text-balance">
@@ -16,16 +21,16 @@ export default function Hero() {
           </h1>
 
           <p className="mt-4 font-display text-xl sm:text-2xl text-ink/90">
-            {profile.role}
+            {t.profile.role}
           </p>
-          <p className="mt-1 font-mono text-sm text-muted">{profile.subrole}</p>
+          <p className="mt-1 font-mono text-sm text-muted">{t.profile.subrole}</p>
 
           <p className="mt-6 max-w-xl text-[15px] leading-7 text-muted">
-            {profile.bio}
+            {t.profile.bio}
           </p>
 
           <div className="mt-6 flex flex-wrap gap-2">
-            {profile.languages.map((lang) => (
+            {t.profile.spokenLanguages.map((lang) => (
               <span
                 key={lang}
                 className="font-mono text-[11px] text-muted border border-line rounded px-2 py-1"
@@ -40,13 +45,13 @@ export default function Hero() {
               href="#projects"
               className="font-mono text-xs uppercase tracking-widest bg-amber text-bg px-5 py-3 rounded hover:bg-amber/90 transition-colors"
             >
-              View Projects
+              {t.hero.viewProjects}
             </a>
             <a
               href="#contact"
               className="font-mono text-xs uppercase tracking-widest border border-line text-ink px-5 py-3 rounded hover:border-muted transition-colors"
             >
-              Get In Touch
+              {t.hero.getInTouch}
             </a>
 
             <div className="flex items-center gap-3 ml-1">

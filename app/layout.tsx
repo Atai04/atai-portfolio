@@ -8,18 +8,19 @@ import "@fontsource/inter/600.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "./globals.css";
+import Providers from "@/components/Providers";
+import { translations } from "@/lib/translations";
 
 export const metadata: Metadata = {
-  title: "Atai Beisheev — Junior Python & AI Developer",
-  description:
-    "Portfolio of Atai Beisheev — Junior Python & AI Developer specializing in embedded systems, AI/API integration, and web development. Based in İzmir, Turkey.",
+  title: translations.en.meta.title,
+  description: translations.en.meta.description,
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         style={
           {
@@ -29,7 +30,7 @@ export default function RootLayout({
           } as React.CSSProperties
         }
       >
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

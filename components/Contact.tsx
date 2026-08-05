@@ -1,28 +1,33 @@
+"use client";
+
 import { profile } from "@/lib/data";
 import SectionLabel from "./SectionLabel";
 import { Github, Linkedin, Mail, Phone, Briefcase } from "lucide-react";
-
-const links = [
-  { label: profile.email, href: `mailto:${profile.email}`, icon: Mail },
-  { label: profile.phone, href: `tel:${profile.phone.replace(/\s/g, "")}`, icon: Phone },
-  { label: "LinkedIn", href: profile.linkedin, icon: Linkedin },
-  { label: "GitHub", href: profile.github, icon: Github },
-  { label: "Upwork", href: profile.upwork, icon: Briefcase },
-];
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Contact() {
+  const { t } = useLanguage();
+
+  const links = [
+    { label: profile.email, href: `mailto:${profile.email}`, icon: Mail },
+    { label: profile.phone, href: `tel:${profile.phone.replace(/\s/g, "")}`, icon: Phone },
+    { label: "LinkedIn", href: profile.linkedin, icon: Linkedin },
+    { label: "GitHub", href: profile.github, icon: Github },
+    { label: "Upwork", href: profile.upwork, icon: Briefcase },
+  ];
+
   return (
     <section id="contact" className="py-24 px-6 border-t border-line bg-dotgrid">
       <div className="max-w-6xl mx-auto">
-        <SectionLabel address="0x04" title="Contact" />
+        <SectionLabel address="0x04" title={t.sections.contact} />
 
         <div className="grid lg:grid-cols-[1fr_1fr] gap-12 items-start">
           <div>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold leading-tight text-balance">
-              Open to junior roles and freelance work in Python, AI integration, and web development.
+              {t.contact.heading}
             </h2>
             <p className="mt-4 text-[15px] leading-7 text-muted max-w-md">
-              Based in {profile.location} — happy to work remotely or on-site. Reach out and I'll get back to you shortly.
+              {t.contact.subtext}
             </p>
           </div>
 
