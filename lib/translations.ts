@@ -154,7 +154,7 @@ export const translations: Record<Language, TranslationContent> = {
         title: "Personal AI Chatbot",
         period: "Personal Project",
         description:
-          "A conversational chatbot built with the Claude API and Gradio, deployed on Hugging Face Spaces, with Pushover integration for real-time notifications on new conversations.",
+          "A conversational chatbot built with the Claude API and Gradio, deployed on Hugging Face Spaces, with Telegram integration for real-time notifications on new conversations.",
       },
       "agents-course": {
         title: "AI Agents — OpenAI to Anthropic Migration",
@@ -224,7 +224,7 @@ export const translations: Record<Language, TranslationContent> = {
       role: "Junior Python ve Yapay Zeka Geliştiricisi",
       subrole: "Gömülü Sistemler · Yapay Zeka/API Entegrasyonu · Web Geliştirme",
       location: "İzmir, Türkiye",
-      bio: "Donanım, yapay zeka ve web'i bir araya getiren projeler geliştiren Bilgisayar Teknolojileri mezunu — Claude ile düşünen bir ESP32-CAM atık ayırıcıdan tarayıcıda çalışan React arayüzlerine kadar. Şu anda TypeScript ve Next.js ile frontend mühendisliğine yöneliyor.",
+      bio: "Donanım, yapay zeka ve web'i bir araya getiren projeler geliştiren Bilgisayar Teknolojileri mezunu — Claude ile çalışan bir ESP32-CAM atık ayırıcıdan otonom yapay zeka ajanlarına kadar. Şu anda Python backend geliştirme, LLM/Claude API entegrasyonları ve akıllı otomasyon servislerine odaklanıyor.",
       spokenLanguages: ["Türkçe", "Rusça", "Kırgızca", "İngilizce"],
     },
     sections: {
@@ -259,7 +259,7 @@ export const translations: Record<Language, TranslationContent> = {
         title: "Kişisel Yapay Zeka Sohbet Botu",
         period: "Kişisel Proje",
         description:
-          "Claude API ve Gradio ile geliştirilmiş, Hugging Face Spaces üzerinde dağıtılan ve yeni konuşmalar için Pushover entegrasyonu ile gerçek zamanlı bildirimler sunan bir sohbet botu.",
+          "Claude API ve Gradio ile geliştirilmiş, Hugging Face Spaces üzerinde dağıtılan ve yeni konuşmalar için Telegram entegrasyonu ile gerçek zamanlı bildirimler sunan bir sohbet botu.",
       },
       "agents-course": {
         title: "Yapay Zeka Ajanları — OpenAI'den Anthropic'e Geçiş",
@@ -329,7 +329,7 @@ export const translations: Record<Language, TranslationContent> = {
       role: "Junior Python и AI разработчик",
       subrole: "Встроенные системы · Интеграция AI/API · Веб-разработка",
       location: "Измир, Турция",
-      bio: "Недавний выпускник по компьютерным технологиям, создающий проекты на стыке аппаратного обеспечения, AI и веба — от сортировщика отходов на ESP32-CAM с Claude до React-интерфейсов в браузере. Сейчас развиваю frontend-инженерию с TypeScript и Next.js.",
+      bio: "Недавний выпускник по компьютерным технологиям, создающий проекты на стыке аппаратного обеспечения, AI и веба — от сортировщика отходов на ESP32-CAM с Claude до автономных AI-агентов. Сейчас фокусируюсь на бэкенд-разработке на Python, интеграции LLM/Claude API и создании умных сервисов.",
       spokenLanguages: ["Турецкий", "Русский", "Киргизский", "Английский"],
     },
     sections: {
@@ -364,7 +364,7 @@ export const translations: Record<Language, TranslationContent> = {
         title: "Персональный AI-чатбот",
         period: "Личный проект",
         description:
-          "Разговорный чатбот на Claude API и Gradio, развёрнутый на Hugging Face Spaces, с интеграцией Pushover для уведомлений о новых диалогах в реальном времени.",
+          "Разговорный чатбот на Claude API и Gradio, развёрнутый на Hugging Face Spaces, с интеграцией Telegram для уведомлений о новых диалогах в реальном времени.",
       },
       "agents-course": {
         title: "AI Agents — миграция с OpenAI на Anthropic",

@@ -1,3 +1,4 @@
+import ChatWidget from "@/components/ChatWidget";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Skills from "@/components/Skills";
@@ -16,6 +17,7 @@ export default function Home() {
       <Experience />
       <Contact />
       <Footer />
+      <ChatWidget />
     </main>
   );
 }
