@@ -77,7 +77,7 @@ export default function ChatWidget() {
       </button>
 
       {open && (
-        <div className="fixed bottom-20 right-4 left-4 sm:left-auto sm:right-5 z-50 w-auto sm:w-[calc(100vw-2.5rem)] sm:max-w-sm h-[65vh] max-h-[26rem] rounded-lg border border-line bg-surface shadow-2xl shadow-black/50 flex flex-col overflow-hidden">
+        <div className="fixed bottom-20 right-4 left-4 sm:left-auto sm:right-5 z-50 w-auto sm:w-[calc(100vw-2.5rem)] sm:max-w-sm h-[420px] max-h-[70vh] sm:h-[28rem] sm:max-h-[26rem] rounded-lg border border-line bg-surface shadow-2xl shadow-black/50 flex flex-col overflow-hidden">
           <div className="px-4 py-3 border-b border-line bg-surface2 flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-teal animate-pulseDot" />
             <span className="font-mono text-[11px] text-muted uppercase tracking-widest">
