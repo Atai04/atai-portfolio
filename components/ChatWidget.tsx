@@ -118,7 +118,7 @@ export default function ChatWidget() {
               onKeyDown={handleKeyDown}
               rows={1}
               placeholder="Ask a question..."
-              className="flex-1 resize-none rounded-md bg-surface2 border border-line px-3 py-2 text-[13.5px] text-ink placeholder:text-muted focus:outline-none focus:border-amber/50 max-h-24"
+              className="flex-1 resize-none rounded-md bg-surface2 border border-line px-3 py-2 text-base sm:text-[13.5px] text-ink placeholder:text-muted focus:outline-none focus:border-amber/50 max-h-24"
             />
             <button
               onClick={sendMessage}
