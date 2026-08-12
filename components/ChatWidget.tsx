@@ -70,14 +70,14 @@ export default function ChatWidget() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close chat" : "Open chat"}
-        className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-amber text-bg px-5 py-3.5 font-mono text-xs uppercase tracking-widest shadow-lg shadow-black/40 hover:bg-amber/90 transition-colors"
+        className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 flex items-center gap-2 rounded-full bg-amber text-bg px-4 py-3 sm:px-5 sm:py-3.5 font-mono text-xs uppercase tracking-widest shadow-lg shadow-black/40 hover:bg-amber/90 transition-colors"
       >
         {open ? <X size={16} /> : <MessageCircle size={16} />}
         {open ? "Close" : "Ask AI"}
       </button>
 
       {open && (
-        <div className="fixed bottom-24 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm h-[28rem] rounded-lg border border-line bg-surface shadow-2xl shadow-black/50 flex flex-col overflow-hidden">
+        <div className="fixed bottom-20 right-4 left-4 sm:left-auto sm:right-5 z-50 w-auto sm:w-[calc(100vw-2.5rem)] sm:max-w-sm h-[65vh] max-h-[26rem] rounded-lg border border-line bg-surface shadow-2xl shadow-black/50 flex flex-col overflow-hidden">
           <div className="px-4 py-3 border-b border-line bg-surface2 flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-teal animate-pulseDot" />
             <span className="font-mono text-[11px] text-muted uppercase tracking-widest">
