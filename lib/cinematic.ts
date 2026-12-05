@@ -33,6 +33,24 @@ export type CinematicContent = {
     classification: string;
     request: string;
   };
+  about: {
+    numeral: string;
+    label: string;
+    headline: string;
+    paragraphs: [string, string];
+    pillars: { title: string; detail: string }[];
+    facts: {
+      baseLabel: string;
+      baseValue: string;
+      educationLabel: string;
+      educationValue: string;
+      focusLabel: string;
+      focusValue: string;
+      languagesLabel: string;
+      statusLabel: string;
+      statusValue: string;
+    };
+  };
   sapargo: {
     numeral: string;
     label: string;
@@ -106,8 +124,33 @@ export const cinematic: Record<Language, CinematicContent> = {
       classification: "classification",
       request: "POST /v1/messages",
     },
-    sapargo: {
+    about: {
       numeral: "VI",
+      label: "Who I am",
+      headline: "Engineer at the intersection of AI, web & hardware.",
+      paragraphs: [
+        "I'm Atai Beisheev — a Computer Technology graduate from Dokuz Eylül University based in İzmir, Turkey. I like taking ideas from raw components or a blank repo all the way to something people can actually use.",
+        "My work spans Python backend & LLM/Claude API agents, production full-stack TypeScript apps (Next.js, React Native, Supabase), and embedded hardware with ESP32-CAM, sensors and motor control. I'm open to junior roles and freelance projects — remote, hybrid or on-site.",
+      ],
+      pillars: [
+        { title: "Python & AI Agents", detail: "Claude / Anthropic API, tool-use workflows, chatbots and automated pipelines." },
+        { title: "Full-Stack Web & Mobile", detail: "TypeScript, Next.js 15, React Native (Expo), Supabase PostgreSQL & RLS." },
+        { title: "Embedded & Automation", detail: "C++, ESP32-CAM, stepper/servo control and sensor-driven hardware." },
+      ],
+      facts: {
+        baseLabel: "Base",
+        baseValue: "İzmir, Turkey · Remote / Hybrid / On-site",
+        educationLabel: "Education",
+        educationValue: "Dokuz Eylül University · Computer Technology",
+        focusLabel: "Current focus",
+        focusValue: "Python Backend · AI/LLM Integration · Full-Stack",
+        languagesLabel: "Languages",
+        statusLabel: "Availability",
+        statusValue: "Open to Junior & Freelance Roles",
+      },
+    },
+    sapargo: {
+      numeral: "VII",
       label: "Shipped to production",
       eyebrow: "Flagship project · Live",
       headline: "SaparGo. A tourism super app for Kyrgyzstan & Central Asia.",
@@ -140,11 +183,11 @@ export const cinematic: Record<Language, CinematicContent> = {
       code: "Source on GitHub",
       role: "Solo full-stack build · 2026",
     },
-    more: { numeral: "VII", label: "More builds", headline: "AI agents, chatbots and hardware." },
-    toolkit: { numeral: "VIII", label: "Toolkit", headline: "What I build with." },
-    record: { numeral: "IX", label: "Track record", headline: "Experience & education." },
+    more: { numeral: "VIII", label: "More builds", headline: "AI agents, chatbots and hardware." },
+    toolkit: { numeral: "IX", label: "Toolkit", headline: "What I build with." },
+    record: { numeral: "X", label: "Track record", headline: "Experience & education." },
     contact: {
-      numeral: "X",
+      numeral: "XI",
       label: "Contact",
       lines: ["Let's build", "the next one."],
     },
@@ -199,8 +242,33 @@ export const cinematic: Record<Language, CinematicContent> = {
       classification: "sınıflandırma",
       request: "POST /v1/messages",
     },
-    sapargo: {
+    about: {
       numeral: "VI",
+      label: "Ben kimim",
+      headline: "Yapay zekâ, web ve donanımın kesişiminde geliştirici.",
+      paragraphs: [
+        "Ben Atai Beisheev — İzmir'de yaşayan Dokuz Eylül Üniversitesi Bilgisayar Teknolojisi mezunuyum. Fikirleri ham parçalardan veya boş bir repodan alıp gerçekten çalışan ürünlere dönüştürmeyi seviyorum.",
+        "Çalışmalarım Python backend ve LLM/Claude API ajanlarından canlıda çalışan full-stack TypeScript uygulamalarına (Next.js, React Native, Supabase) ve ESP32-CAM, sensör ve motor kontrollü gömülü sistemlere uzanıyor. Uzaktan, hibrit veya yerinde junior rollere ve freelance projelere açığım.",
+      ],
+      pillars: [
+        { title: "Python & AI Ajanları", detail: "Claude / Anthropic API, araç kullanımı (tool use), sohbet botları ve otomasyon." },
+        { title: "Full-Stack Web & Mobil", detail: "TypeScript, Next.js 15, React Native (Expo), Supabase PostgreSQL & RLS." },
+        { title: "Gömülü & Otomasyon", detail: "C++, ESP32-CAM, step/servo motor kontrolü ve sensör tabanlı donanım." },
+      ],
+      facts: {
+        baseLabel: "Konum",
+        baseValue: "İzmir, Türkiye · Uzaktan / Hibrit / Ofis",
+        educationLabel: "Eğitim",
+        educationValue: "Dokuz Eylül Üniversitesi · Bilgisayar Teknolojisi",
+        focusLabel: "Odak alanları",
+        focusValue: "Python Backend · AI/LLM Entegrasyonu · Full-Stack",
+        languagesLabel: "Diller",
+        statusLabel: "Durum",
+        statusValue: "Junior & Freelance Fırsatlara Açık",
+      },
+    },
+    sapargo: {
+      numeral: "VII",
       label: "Canlıya alındı",
       eyebrow: "Amiral gemisi proje · Canlı",
       headline: "SaparGo. Kırgızistan & Orta Asya için turizm süper uygulaması.",
@@ -233,11 +301,11 @@ export const cinematic: Record<Language, CinematicContent> = {
       code: "GitHub'da kaynak kod",
       role: "Tek kişilik full-stack geliştirme · 2026",
     },
-    more: { numeral: "VII", label: "Diğer projeler", headline: "AI ajanları, sohbet botları ve donanım." },
-    toolkit: { numeral: "VIII", label: "Araç kutusu", headline: "Neyle inşa ediyorum." },
-    record: { numeral: "IX", label: "Geçmiş", headline: "Deneyim & eğitim." },
+    more: { numeral: "VIII", label: "Diğer projeler", headline: "AI ajanları, sohbet botları ve donanım." },
+    toolkit: { numeral: "IX", label: "Araç kutusu", headline: "Neyle inşa ediyorum." },
+    record: { numeral: "X", label: "Geçmiş", headline: "Deneyim & eğitim." },
     contact: {
-      numeral: "X",
+      numeral: "XI",
       label: "İletişim",
       lines: ["Bir sonrakini", "birlikte inşa edelim."],
     },
@@ -292,8 +360,33 @@ export const cinematic: Record<Language, CinematicContent> = {
       classification: "классификация",
       request: "POST /v1/messages",
     },
-    sapargo: {
+    about: {
       numeral: "VI",
+      label: "Кто я",
+      headline: "Разработчик на стыке AI, веба и железа.",
+      paragraphs: [
+        "Я Атай Бейшеев — выпускник Dokuz Eylül University по компьютерным технологиям, живу и работаю в Измире. Мне нравится доводить идеи от отдельных деталей или пустого репозитория до реально работающих продуктов.",
+        "Я создаю бэкенд и AI-агентов на Python с Claude/Anthropic API, full-stack приложения на TypeScript (Next.js, React Native, Supabase) и встроенные системы на ESP32-CAM с датчиками и моторами. Открыт к junior-позициям и фрилансу — удалённо, гибридно или в офисе.",
+      ],
+      pillars: [
+        { title: "Python и AI-агенты", detail: "Claude / Anthropic API, tool use, чат-боты и автоматизация." },
+        { title: "Full-Stack веб и мобайл", detail: "TypeScript, Next.js 15, React Native (Expo), Supabase PostgreSQL и RLS." },
+        { title: "Встроенные системы", detail: "C++, ESP32-CAM, управление шаговыми/сервоприводами и датчики." },
+      ],
+      facts: {
+        baseLabel: "Локация",
+        baseValue: "Измир, Турция · Удалённо / Гибрид / Офис",
+        educationLabel: "Образование",
+        educationValue: "Dokuz Eylül University · Компьютерные технологии",
+        focusLabel: "Фокус",
+        focusValue: "Python Backend · Интеграция AI/LLM · Full-Stack",
+        languagesLabel: "Языки",
+        statusLabel: "Статус",
+        statusValue: "Открыт к junior-позициям и фрилансу",
+      },
+    },
+    sapargo: {
+      numeral: "VII",
       label: "Запущено в продакшен",
       eyebrow: "Флагманский проект · Онлайн",
       headline: "SaparGo. Туристическое супер-приложение для Кыргызстана и Центральной Азии.",
@@ -326,11 +419,11 @@ export const cinematic: Record<Language, CinematicContent> = {
       code: "Код на GitHub",
       role: "Full-stack разработка в одиночку · 2026",
     },
-    more: { numeral: "VII", label: "Другие проекты", headline: "AI-агенты, чат-боты и железо." },
-    toolkit: { numeral: "VIII", label: "Инструменты", headline: "На чём я строю." },
-    record: { numeral: "IX", label: "Опыт", headline: "Опыт и образование." },
+    more: { numeral: "VIII", label: "Другие проекты", headline: "AI-агенты, чат-боты и железо." },
+    toolkit: { numeral: "IX", label: "Инструменты", headline: "На чём я строю." },
+    record: { numeral: "X", label: "Опыт", headline: "Опыт и образование." },
     contact: {
-      numeral: "X",
+      numeral: "XI",
       label: "Контакты",
       lines: ["Давайте построим", "следующий проект."],
     },

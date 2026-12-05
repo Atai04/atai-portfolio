@@ -13,23 +13,38 @@ type PartKey = "base" | "disc" | "hopper" | "stepper" | "servo" | "mast" | "came
 
 /** Scroll windows in which each part flies in, plus its exploded offset. */
 const PARTS: Record<PartKey, { win: [number, number]; dx: number; dy: number; rot: number; anchor: [number, number] }> = {
-  base: { win: [0.1, 0.22], dx: 0, dy: 240, rot: 0, anchor: [400, 384] },
-  disc: { win: [0.13, 0.25], dx: -300, dy: -40, rot: -16, anchor: [400, 384] },
-  hopper: { win: [0.16, 0.28], dx: 30, dy: -300, rot: 14, anchor: [400, 372] },
-  stepper: { win: [0.18, 0.31], dx: 280, dy: 150, rot: 28, anchor: [600, 352] },
-  servo: { win: [0.2, 0.33], dx: -320, dy: 150, rot: -32, anchor: [200, 352] },
-  mast: { win: [0.22, 0.34], dx: 260, dy: -220, rot: 12, anchor: [658, 384] },
+  base: { win: [0.1, 0.22], dx: 0, dy: 240, rot: 0, anchor: [400, 445] },
+  disc: { win: [0.13, 0.25], dx: -280, dy: -40, rot: -16, anchor: [400, 438] },
+  hopper: { win: [0.16, 0.28], dx: 30, dy: -300, rot: 14, anchor: [400, 310] },
+  stepper: { win: [0.18, 0.31], dx: 280, dy: 150, rot: 28, anchor: [628, 430] },
+  servo: { win: [0.2, 0.33], dx: -320, dy: 140, rot: -32, anchor: [200, 344] },
+  mast: { win: [0.22, 0.34], dx: 260, dy: -220, rot: 12, anchor: [668, 430] },
   camera: { win: [0.25, 0.38], dx: -260, dy: -260, rot: -28, anchor: [400, 140] },
-  hall: { win: [0.27, 0.39], dx: 320, dy: -60, rot: 40, anchor: [586, 400] },
+  hall: { win: [0.27, 0.39], dx: 320, dy: -60, rot: 40, anchor: [400, 566] },
 };
 
-const BIN_COLORS = ["#FFB020", "#60A5FA", "#A1A1AA", "#34D399"];
+// Circular 4-compartment drum geometry (90° pie wedges)
+const CX = 400;
+const CY = 438;
+const RX = 188;
+const RY = 56;
+const DRUM_H = 104;
+
+// Sector layout at rot = 0 (HOME):
+// METAL is at +90° (front, aligned with Hall sensor & drop chute)
+// PLASTIC is at 0° (right) -> rotating +90° brings PLASTIC directly under the hopper!
+const SECTORS = [
+  { binIdx: 2, baseAngle: Math.PI / 2, color: "#A1A1AA", isHome: true }, // METAL (front at home)
+  { binIdx: 0, baseAngle: 0, color: "#FFB020", isHome: false }, // PLASTIC (rotates +90° to front)
+  { binIdx: 1, baseAngle: -Math.PI / 2, color: "#60A5FA", isHome: false }, // PAPER (back at home)
+  { binIdx: 3, baseAngle: Math.PI, color: "#34D399", isHome: false }, // OTHER (left at home)
+] as const;
 
 const WIRES = [
-  { d: "M434 128 H644 V330 H634", color: "#FFB020", win: [0.42, 0.5] as [number, number] },
-  { d: "M366 130 H190 V334", color: "#34D399", win: [0.44, 0.52] as [number, number] },
-  { d: "M434 150 H628 V404 H594", color: "#60A5FA", win: [0.46, 0.54] as [number, number] },
-  { d: "M658 386 V420 H572", color: "#F87171", win: [0.48, 0.56] as [number, number] },
+  { d: "M434 128 H654 V408 H644", color: "#FFB020", win: [0.42, 0.5] as [number, number] },
+  { d: "M366 130 H190 V326", color: "#34D399", win: [0.44, 0.52] as [number, number] },
+  { d: "M434 150 H636 V566 H414", color: "#60A5FA", win: [0.46, 0.54] as [number, number] },
+  { d: "M668 452 V492 H584", color: "#F87171", win: [0.48, 0.56] as [number, number] },
 ];
 
 /** Deterministic pseudo-random so SSR and client render identically. */
@@ -72,6 +87,13 @@ function Sparks({ p, keyName, seed }: { p: number; keyName: PartKey; seed: numbe
   );
 }
 
+/** Normalizes angle into [-PI, PI]. */
+const normAngle = (a: number) => {
+  let x = ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+  if (x < -Math.PI) x += 2 * Math.PI;
+  return x;
+};
+
 export default function SorterDevice({ p, labels, hud }: Props) {
   const base = partState(p, "base");
   const disc = partState(p, "disc");
@@ -86,34 +108,95 @@ export default function SorterDevice({ p, labels, hud }: Props) {
   const blueprint = 1 - easeOut(range(p, 0.08, 0.4));
   const annotate = windowed(p, 0.27, 0.6, 0.04);
 
-  // Chapter IV — intelligence
+  // Chapter IV — intelligence & 90° carousel rotation (HOME: METAL -> rotates 90° -> PLASTIC -> flap opens -> drops!)
   const power = range(p, 0.58, 0.62);
   const ledsOn = range(p, 0.52, 0.6);
-  const bottleDrop = easeOut(range(p, 0.62, 0.67));
-  const scan = range(p, 0.66, 0.71);
+  const bottleDrop = easeOut(range(p, 0.62, 0.665));
+  const scan = range(p, 0.66, 0.705);
   const request = windowed(p, 0.67, 0.82, 0.02);
-  const classified = range(p, 0.705, 0.72);
-  const discTurn = easeInOut(range(p, 0.72, 0.76));
-  const lidOpen = easeInOut(range(p, 0.75, 0.77)) * (1 - easeInOut(range(p, 0.795, 0.83)));
-  const bottleFall = easeInOut(range(p, 0.765, 0.795));
-  const binGlow = range(p, 0.785, 0.81);
+  const classified = range(p, 0.7, 0.715);
+  const drumTurn = easeInOut(range(p, 0.715, 0.755)); // 0 -> 1 rotates drum +90° (METAL -> PLASTIC)
+  const lidOpen = easeInOut(range(p, 0.755, 0.775)) * (1 - easeInOut(range(p, 0.8, 0.835)));
+  const bottleFall = easeInOut(range(p, 0.77, 0.805));
+  const binGlow = range(p, 0.79, 0.815);
   const finale = easeOut(range(p, 0.82, 0.95));
 
   // Scene "camera" moves
   const zoomIV = windowed(p, 0.6, 0.82, 0.05);
-  const scale = lerp(0.9, 1, easeOut(assembled)) + 0.12 * easeInOut(zoomIV) - 0.02 * finale;
-  const shiftY = -36 * easeInOut(zoomIV);
+  const scale = lerp(0.9, 1, easeOut(assembled)) + 0.1 * easeInOut(zoomIV) - 0.02 * finale;
+  const shiftY = -28 * easeInOut(zoomIV);
 
-  const slotAngle = lerp(Math.PI / 2, Math.PI, discTurn);
-  const slotX = 400 + Math.cos(slotAngle) * 150;
-  const slotY = 384 + Math.sin(slotAngle) * 14;
+  // Carousel rotation in radians: starts at 0 (METAL at front/home), rotates +PI/2 to bring PLASTIC to front
+  const drumRot = drumTurn * (Math.PI / 2);
 
-  const bottleY = lerp(-120, 300, bottleDrop) + 110 * bottleFall;
-  const bottleX = lerp(400, 250, bottleFall);
-  const bottleOpacity = Math.min(range(p, 0.62, 0.63), 1 - range(p, 0.785, 0.8));
+  // Bottle falls into hopper, then straight down into the front compartment (PLASTIC) once flap opens
+  const bottleY = lerp(-110, 298, bottleDrop) + 165 * bottleFall;
+  const bottleX = CX;
+  const bottleOpacity = Math.min(range(p, 0.62, 0.63), 1 - range(p, 0.795, 0.81));
 
-  const flapAngle = lerp(0, 72, lidOpen);
-  const servoArm = lerp(-30, 40, lidOpen);
+  const flapAngle = lerp(0, 74, lidOpen);
+  const servoArm = lerp(-30, 42, lidOpen);
+
+  // Compute 4 rotating 90° pie wedges
+  const sectorGeoms = SECTORS.map((s) => {
+    const mid = s.baseAngle + drumRot;
+    const a0 = mid - Math.PI / 4;
+    const a1 = mid + Math.PI / 4;
+    const x0 = CX + RX * Math.cos(a0);
+    const y0 = CY + RY * Math.sin(a0);
+    const x1 = CX + RX * Math.cos(a1);
+    const y1 = CY + RY * Math.sin(a1);
+    const path = `M ${CX} ${CY} L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${RX} ${RY} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`;
+
+    // Rim arc for colored indicator strip
+    const rxIn = RX - 8;
+    const ryIn = RY - 3;
+    const ix0 = CX + rxIn * Math.cos(a0 + 0.06);
+    const iy0 = CY + ryIn * Math.sin(a0 + 0.06);
+    const ix1 = CX + rxIn * Math.cos(a1 - 0.06);
+    const iy1 = CY + ryIn * Math.sin(a1 - 0.06);
+    const rimArc = `M ${ix0.toFixed(1)} ${iy0.toFixed(1)} A ${rxIn} ${ryIn} 0 0 1 ${ix1.toFixed(1)} ${iy1.toFixed(1)}`;
+
+    // Label position inside the triangular wedge
+    const lx = CX + RX * 0.6 * Math.cos(mid);
+    const ly = CY + RY * 0.62 * Math.sin(mid) + 3;
+    const frontness = Math.sin(mid); // +1 at front, -1 at back
+
+    const isPlastic = s.binIdx === 0;
+    const activeGlow = isPlastic ? binGlow : 0;
+
+    return {
+      ...s,
+      label: labels.bins[s.binIdx],
+      mid,
+      a0,
+      x0,
+      y0,
+      path,
+      rimArc,
+      lx,
+      ly,
+      frontness,
+      activeGlow,
+    };
+  });
+
+  // Divider angles that sit on the visible front wall (sin(a) > 0)
+  const frontSeams = sectorGeoms
+    .map((s) => ({
+      a: normAngle(s.a0),
+      x: CX + RX * Math.cos(s.a0),
+      yTop: CY + RY * Math.sin(s.a0),
+      yBot: CY + DRUM_H + RY * Math.sin(s.a0),
+    }))
+    .filter((d) => d.a > 0.04 && d.a < Math.PI - 0.04);
+
+  // Hall-effect magnet mounted on the METAL sector outer rim (aligned at front when rot = 0)
+  const magnetAngle = Math.PI / 2 + drumRot;
+  const magnetVisible = Math.sin(magnetAngle) > -0.1;
+  const magnetX = CX + (RX + 2) * Math.cos(magnetAngle);
+  const magnetY = CY + DRUM_H - 12 + RY * Math.sin(magnetAngle);
+  const hallHomeAligned = drumTurn < 0.08;
 
   return (
     <svg
@@ -121,12 +204,19 @@ export default function SorterDevice({ p, labels, hud }: Props) {
       className="w-full h-full overflow-visible"
       preserveAspectRatio="xMidYMid meet"
       role="img"
-      aria-label="AI-Powered Smart Waste Sorter — ESP32-CAM, NEMA 17 stepper, servo and Hall-effect sensor assembling as you scroll"
+      aria-label="AI-Powered Smart Waste Sorter — ESP32-CAM, rotating 4-compartment circular bin, NEMA 17 stepper, servo and Hall-effect sensor assembling as you scroll"
     >
       <defs>
         <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#262d38" />
           <stop offset="1" stopColor="#11151b" />
+        </linearGradient>
+        <linearGradient id="drumWall" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#0f1318" />
+          <stop offset="0.28" stopColor="#1e2530" />
+          <stop offset="0.52" stopColor="#2a3240" />
+          <stop offset="0.78" stopColor="#181e27" />
+          <stop offset="1" stopColor="#0c0f14" />
         </linearGradient>
         <linearGradient id="metalLight" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#3a4350" />
@@ -164,155 +254,230 @@ export default function SorterDevice({ p, labels, hud }: Props) {
       {/* Blueprint backdrop */}
       <g opacity={0.25 + blueprint * 0.75}>
         <rect x="-400" y="-200" width="1600" height="1040" fill="url(#bp-grid)" />
-        <circle cx="400" cy="340" r="250" fill="none" stroke="#1f2a36" strokeDasharray="4 8" />
+        <circle cx="400" cy="360" r="245" fill="none" stroke="#1f2a36" strokeDasharray="4 8" />
         <line x1="400" y1="40" x2="400" y2="620" stroke="#1f2a36" strokeDasharray="2 10" />
-        <line x1="60" y1="384" x2="740" y2="384" stroke="#1f2a36" strokeDasharray="2 10" />
+        <line x1="60" y1="438" x2="740" y2="438" stroke="#1f2a36" strokeDasharray="2 10" />
       </g>
 
       <g transform={`translate(400 340) scale(${scale}) translate(-400 ${-340 + shiftY})`}>
-        {/* Bloom + floor */}
-        <ellipse cx="400" cy="400" rx="420" ry="260" fill="url(#bloom)" opacity={power * 0.35 + finale * 0.65} />
-        <ellipse cx="400" cy="592" rx="300" ry="16" fill="#000" opacity={0.55 * base.t} />
-        <ellipse cx="400" cy="590" rx="330" ry="26" fill="url(#underglow)" opacity={finale * 0.9 + binGlow * 0.2} />
+        {/* Bloom + floor shadow */}
+        <ellipse cx="400" cy="430" rx="420" ry="260" fill="url(#bloom)" opacity={power * 0.35 + finale * 0.65} />
+        <ellipse cx="400" cy="596" rx="250" ry="24" fill="#000" opacity={0.6 * base.t} />
+        <ellipse cx="400" cy="590" rx="280" ry="34" fill="url(#underglow)" opacity={finale * 0.85 + binGlow * 0.25} />
 
         {/* Mast (behind everything) */}
         <g transform={mast.transform} opacity={mast.opacity}>
-          <rect x="604" y="398" width="66" height="10" rx="3" fill="#2a313b" />
-          <rect x="652" y="108" width="12" height="292" rx="3" fill="url(#metalLight)" stroke="#3b4451" strokeWidth="0.8" />
-          <rect x="392" y="102" width="272" height="12" rx="3" fill="url(#metalLight)" stroke="#3b4451" strokeWidth="0.8" />
+          <rect x="614" y="454" width="66" height="10" rx="3" fill="#2a313b" />
+          <rect x="662" y="108" width="12" height="348" rx="3" fill="url(#metalLight)" stroke="#3b4451" strokeWidth="0.8" />
+          <rect x="392" y="102" width="282" height="12" rx="3" fill="url(#metalLight)" stroke="#3b4451" strokeWidth="0.8" />
           <rect x="392" y="112" width="16" height="8" fill="#2a313b" />
         </g>
 
-        {/* Cabinet */}
+        {/* Stationary turntable pedestal + Rotating 4-Compartment Circular Drum */}
         <g transform={base.transform} opacity={base.opacity}>
-          <rect x="190" y="384" width="420" height="196" rx="16" fill="url(#metal)" stroke="#2f3742" />
-          <rect x="196" y="388" width="408" height="2" fill="#4a5361" opacity="0.5" />
-          <rect x="230" y="400" width="340" height="12" rx="6" fill="#0b0e12" stroke="#222831" />
-          {Array.from({ length: 8 }).map((_, i) => {
-            const lit = ledsOn * 8 > i + 0.5;
+          {/* Lower stationary ring / turntable track */}
+          <ellipse cx={CX} cy={CY + DRUM_H + 10} rx={RX + 16} ry={RY + 6} fill="#0a0d12" stroke="#252c36" strokeWidth="1.2" />
+          <ellipse cx={CX} cy={CY + DRUM_H + 4} rx={RX + 8} ry={RY + 3} fill="#141922" stroke="#313a47" strokeWidth="1" />
+
+          {/* Status LED arc along front pedestal */}
+          {Array.from({ length: 7 }).map((_, i) => {
+            const a = lerp(Math.PI * 0.26, Math.PI * 0.74, i / 6);
+            const lx = CX + (RX + 11) * Math.cos(a);
+            const ly = CY + DRUM_H + 7 + (RY + 4) * Math.sin(a);
+            const lit = ledsOn * 7 > i + 0.5;
             const color = finale > 0.2 ? "#34D399" : "#FFB020";
             return (
               <circle
                 key={i}
-                cx={250 + i * 43}
-                cy={406}
-                r={3}
+                cx={lx}
+                cy={ly}
+                r={2.8}
                 fill={lit ? color : "#2a3038"}
                 filter={lit ? "url(#glow)" : undefined}
               />
             );
           })}
-          {labels.bins.map((label, i) => {
-            const x = 208 + i * 100;
-            const glow = i === 0 ? binGlow : 0;
-            return (
-              <g key={label}>
-                <rect x={x} y={424} width={84} height={140} rx={8} fill="#0a0d11" stroke="#262c35" />
-                <rect
-                  x={x + 4}
-                  y={428}
-                  width={76}
-                  height={132}
-                  rx={6}
-                  fill={BIN_COLORS[i]}
-                  opacity={glow * 0.22 + finale * 0.06}
-                />
-                <rect x={x + 10} y={436} width={64} height={4} rx={2} fill={BIN_COLORS[i]} opacity={0.5 + glow * 0.5} />
-                <text
-                  x={x + 42}
-                  y={550}
-                  textAnchor="middle"
-                  fontFamily="var(--font-jetbrains-mono)"
-                  fontSize="10"
-                  letterSpacing="1.5"
-                  fill={glow > 0.5 ? BIN_COLORS[i] : "#8891A0"}
-                >
-                  {label}
-                </text>
-              </g>
-            );
-          })}
-          {[
-            [202, 396],
-            [598, 396],
-            [202, 568],
-            [598, 568],
-          ].map(([x, y]) => (
-            <circle key={`${x}-${y}`} cx={x} cy={y} r="2.5" fill="#3a424e" />
+
+          {/* Cylindrical outer wall of the rotating drum */}
+          <path
+            d={`M ${CX - RX} ${CY} L ${CX - RX} ${CY + DRUM_H} A ${RX} ${RY} 0 0 0 ${CX + RX} ${CY + DRUM_H} L ${CX + RX} ${CY} A ${RX} ${RY} 0 0 1 ${CX - RX} ${CY} Z`}
+            fill="url(#drumWall)"
+            stroke="#36404e"
+            strokeWidth="1.2"
+          />
+
+          {/* Active front compartment ambient tint on front drum wall */}
+          {binGlow > 0.01 && (
+            <path
+              d={`M ${CX - RX * 0.7} ${CY + RY * 0.7} L ${CX - RX * 0.7} ${CY + DRUM_H + RY * 0.7} A ${RX} ${RY} 0 0 0 ${CX + RX * 0.7} ${CY + DRUM_H + RY * 0.7} L ${CX + RX * 0.7} ${CY + RY * 0.7} A ${RX} ${RY} 0 0 1 ${CX - RX * 0.7} ${CY + RY * 0.7} Z`}
+              fill="#FFB020"
+              opacity={binGlow * 0.16}
+            />
+          )}
+
+          {/* Rotating vertical seam lines between the 90° compartments */}
+          {frontSeams.map((seam, idx) => (
+            <line
+              key={idx}
+              x1={seam.x}
+              y1={seam.yTop}
+              x2={seam.x}
+              y2={seam.yBot}
+              stroke="#465162"
+              strokeWidth="1.5"
+              strokeOpacity="0.85"
+            />
           ))}
+
+          {/* Home magnet mounted on the METAL compartment rim */}
+          {magnetVisible && (
+            <g>
+              <rect
+                x={magnetX - 5}
+                y={magnetY - 4}
+                width={10}
+                height={8}
+                rx={2}
+                fill={hallHomeAligned && power > 0.4 ? "#34D399" : "#94A3B8"}
+                stroke="#0b0d10"
+                strokeWidth="1"
+              />
+            </g>
+          )}
         </g>
         <Sparks p={p} keyName="base" seed={11} />
 
-        {/* Rotating disc */}
+        {/* Top 4-Slice Pie / 90° Triangular Compartment Divider Ring */}
         <g transform={disc.transform} opacity={disc.opacity}>
-          <ellipse cx="400" cy="386" rx="216" ry="25" fill="#0f1217" />
-          <ellipse cx="400" cy="382" rx="214" ry="24" fill="#202630" stroke="#3a4350" />
-          <ellipse cx="400" cy="382" rx="194" ry="18" fill="#161a21" />
-          <ellipse cx={slotX} cy={slotY - 2} rx="26" ry="5" fill="#040506" stroke="#FFB020" strokeOpacity={0.3 + power * 0.5} />
-          <ellipse cx="400" cy="380" rx="20" ry="5" fill="#2e3540" />
+          {/* Outer top rim */}
+          <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="#0c1016" stroke="#475262" strokeWidth="1.6" />
+
+          {/* 4 Pie-slice (90° triangular) compartments */}
+          {sectorGeoms.map((s) => (
+            <g key={s.label}>
+              <path
+                d={s.path}
+                fill={s.activeGlow > 0.05 ? s.color : "#10151d"}
+                fillOpacity={s.activeGlow > 0.05 ? 0.14 + s.activeGlow * 0.24 : 0.92}
+                stroke="#394352"
+                strokeWidth="1.4"
+              />
+              {/* Colored outer arc accent per compartment */}
+              <path
+                d={s.rimArc}
+                fill="none"
+                stroke={s.color}
+                strokeWidth={s.activeGlow > 0.2 ? 4 : 2.6}
+                strokeLinecap="round"
+                opacity={0.45 + Math.max(0, s.frontness) * 0.35 + s.activeGlow * 0.4}
+                filter={s.activeGlow > 0.4 ? "url(#glow)" : undefined}
+              />
+              {/* Compartment label moving smoothly around the circle */}
+              <text
+                x={s.lx}
+                y={s.ly}
+                textAnchor="middle"
+                fontFamily="var(--font-jetbrains-mono)"
+                fontSize={s.frontness > 0.2 ? "10.5" : "9"}
+                fontWeight={s.activeGlow > 0.3 || s.frontness > 0.5 ? "600" : "400"}
+                letterSpacing="1.3"
+                fill={s.activeGlow > 0.3 ? s.color : s.frontness > 0.3 ? "#E7EAEE" : "#778191"}
+                opacity={lerp(0.55, 1, (s.frontness + 1) / 2)}
+              >
+                {s.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Center spindle hub where all 4 triangular tips meet */}
+          <ellipse cx={CX} cy={CY} rx="22" ry="7.5" fill="#232a35" stroke="#525d6e" strokeWidth="1.2" />
+          <ellipse cx={CX} cy={CY} rx="8" ry="2.8" fill="#0b0e13" />
+
+          {/* Stationary front drop-zone alignment tick */}
+          <polygon
+            points={`${CX - 6},${CY + RY + 9} ${CX + 6},${CY + RY + 9} ${CX},${CY + RY + 2}`}
+            fill={binGlow > 0.3 ? "#FFB020" : "#64748B"}
+          />
         </g>
         <Sparks p={p} keyName="disc" seed={23} />
 
-        {/* Stepper motor + belt */}
+        {/* NEMA 17 Stepper motor + drive belt coupled to the circular drum */}
         <g transform={stepper.transform} opacity={stepper.opacity}>
-          <path d="M572 366 Q490 396 420 384" fill="none" stroke="#3a424e" strokeWidth="3" />
-          <polygon points="566,326 580,314 648,314 634,326" fill="#3b4451" />
-          <polygon points="634,326 648,314 648,366 634,378" fill="#1b2028" />
-          <rect x="566" y="326" width="68" height="52" rx="5" fill="url(#metalLight)" stroke="#4a5361" strokeWidth="0.8" />
-          <circle cx="600" cy="352" r="10" fill="#0c0f13" stroke="#5b6472" />
-          <circle cx="600" cy="352" r="3" fill="#8891A0" />
+          <path d="M582 442 Q550 470 502 476" fill="none" stroke="#3a424e" strokeWidth="3.2" />
+          <polygon points="582,404 596,392 664,392 650,404" fill="#3b4451" />
+          <polygon points="650,404 664,392 664,444 650,456" fill="#1b2028" />
+          <rect x="582" y="404" width="68" height="52" rx="5" fill="url(#metalLight)" stroke="#4a5361" strokeWidth="0.8" />
+          <circle cx="616" cy="430" r="10" fill="#0c0f13" stroke="#5b6472" />
+          {/* Rotating stepper shaft indicator */}
+          <line
+            x1="616"
+            y1="430"
+            x2={616 + Math.cos(drumTurn * Math.PI * 2) * 8}
+            y2={430 + Math.sin(drumTurn * Math.PI * 2) * 8}
+            stroke="#FFB020"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <circle cx="616" cy="430" r="2.5" fill="#8891A0" />
           {[
-            [572, 332],
-            [628, 332],
-            [572, 372],
-            [628, 372],
+            [588, 410],
+            [644, 410],
+            [588, 450],
+            [644, 450],
           ].map(([x, y]) => (
             <circle key={`${x}-${y}`} cx={x} cy={y} r="1.8" fill="#59626f" />
           ))}
         </g>
         <Sparks p={p} keyName="stepper" seed={37} />
 
-        {/* Hopper + servo flap */}
+        {/* Hopper + servo trapdoor positioned right above the front wedge */}
         <g transform={hopper.transform} opacity={hopper.opacity}>
-          <polygon points="300,240 500,240 456,370 344,370" fill="#9fb4cc" fillOpacity="0.05" stroke="#4d5766" strokeWidth="1.5" />
-          <ellipse cx="400" cy="240" rx="100" ry="10" fill="#0f1318" fillOpacity="0.6" stroke="#5a6475" strokeWidth="1.5" />
-          <line x1="318" y1="252" x2="352" y2="352" stroke="#ffffff" strokeOpacity="0.07" strokeWidth="6" />
+          <polygon points="310,232 490,232 452,356 348,356" fill="#9fb4cc" fillOpacity="0.05" stroke="#4d5766" strokeWidth="1.5" />
+          <ellipse cx="400" cy="232" rx="90" ry="10" fill="#0f1318" fillOpacity="0.6" stroke="#5a6475" strokeWidth="1.5" />
+          <line x1="326" y1="244" x2="356" y2="340" stroke="#ffffff" strokeOpacity="0.07" strokeWidth="6" />
+          {/* Trapdoor / flap that opens after rotation completes */}
           <line
-            x1="344"
-            y1="370"
-            x2={344 + Math.cos((flapAngle * Math.PI) / 180) * 112}
-            y2={370 + Math.sin((flapAngle * Math.PI) / 180) * 112}
-            stroke="#8891A0"
+            x1="348"
+            y1="356"
+            x2={348 + Math.cos((flapAngle * Math.PI) / 180) * 104}
+            y2={356 + Math.sin((flapAngle * Math.PI) / 180) * 104}
+            stroke={lidOpen > 0.1 ? "#FFB020" : "#8891A0"}
             strokeWidth="4"
             strokeLinecap="round"
           />
         </g>
         <Sparks p={p} keyName="hopper" seed={41} />
 
-        {/* Servo */}
+        {/* Servo driving the hopper trapdoor */}
         <g transform={servo.transform} opacity={servo.opacity}>
-          <rect x="160" y="346" width="80" height="8" rx="2" fill="#1e3a8a" />
-          <rect x="168" y="334" width="64" height="36" rx="5" fill="#1e40af" stroke="#3b82f6" strokeOpacity="0.6" />
+          <rect x="160" y="338" width="80" height="8" rx="2" fill="#1e3a8a" />
+          <rect x="168" y="326" width="64" height="36" rx="5" fill="#1e40af" stroke="#3b82f6" strokeOpacity="0.6" />
           <line
             x1="214"
-            y1="334"
+            y1="326"
             x2={214 + Math.cos((servoArm * Math.PI) / 180) * 36}
-            y2={334 + Math.sin((servoArm * Math.PI) / 180) * 36}
+            y2={326 + Math.sin((servoArm * Math.PI) / 180) * 36}
             stroke="#E5E7EB"
             strokeWidth="5"
             strokeLinecap="round"
           />
-          <circle cx="214" cy="334" r="6" fill="#E5E7EB" />
+          <circle cx="214" cy="326" r="6" fill="#E5E7EB" />
         </g>
         <Sparks p={p} keyName="servo" seed={53} />
 
-        {/* Hall-effect sensor */}
+        {/* Hall-effect sensor at the front home position */}
         <g transform={hall.transform} opacity={hall.opacity}>
-          <rect x="578" y="395" width="16" height="11" rx="1.5" fill="#0b0d10" stroke="#59626f" />
-          {[582, 586, 590].map((x) => (
-            <line key={x} x1={x} y1="406" x2={x} y2="414" stroke="#9ca3af" strokeWidth="1" />
+          <rect x="392" y="560" width="16" height="11" rx="1.5" fill="#0b0d10" stroke="#59626f" />
+          {[396, 400, 404].map((x) => (
+            <line key={x} x1={x} y1="571" x2={x} y2="579" stroke="#9ca3af" strokeWidth="1" />
           ))}
-          <circle cx="586" cy="400" r="1.6" fill={power > 0.5 ? "#34D399" : "#3a424e"} />
+          <circle
+            cx="400"
+            cy="565"
+            r="2"
+            fill={power > 0.5 && hallHomeAligned ? "#34D399" : "#3a424e"}
+            filter={power > 0.5 && hallHomeAligned ? "url(#glow)" : undefined}
+          />
         </g>
         <Sparks p={p} keyName="hall" seed={67} />
 
@@ -338,7 +503,7 @@ export default function SorterDevice({ p, labels, hud }: Props) {
         })}
 
         {/* Camera light cone */}
-        <polygon points="388,168 412,168 486,250 314,250" fill="url(#cone)" opacity={power * (0.55 + 0.45 * finale)} />
+        <polygon points="388,168 412,168 480,242 320,242" fill="url(#cone)" opacity={power * (0.55 + 0.45 * finale)} />
 
         {/* ESP32-CAM */}
         <g transform={camera.transform} opacity={camera.opacity}>
@@ -357,9 +522,9 @@ export default function SorterDevice({ p, labels, hud }: Props) {
         </g>
         <Sparks p={p} keyName="camera" seed={79} />
 
-        {/* Bottle */}
+        {/* Bottle dropping into hopper, then straight into front PLASTIC compartment */}
         {bottleOpacity > 0 && (
-          <g transform={`translate(${bottleX} ${bottleY}) rotate(${lerp(-18, 0, bottleDrop) + 40 * bottleFall})`} opacity={bottleOpacity}>
+          <g transform={`translate(${bottleX} ${bottleY}) rotate(${lerp(-18, 0, bottleDrop) + 22 * bottleFall})`} opacity={bottleOpacity}>
             <rect x="-11" y="-28" width="22" height="46" rx="7" fill="#7dd3fc" fillOpacity="0.28" stroke="#7dd3fc" strokeWidth="1.2" />
             <rect x="-5" y="-38" width="10" height="11" rx="2" fill="#7dd3fc" fillOpacity="0.28" stroke="#7dd3fc" strokeWidth="1.2" />
             <rect x="-6.5" y="-44" width="13" height="7" rx="1.5" fill="#34D399" />
@@ -370,10 +535,10 @@ export default function SorterDevice({ p, labels, hud }: Props) {
         {/* Scan line */}
         {scan > 0 && scan < 1 && (
           <line
-            x1="318"
-            x2="482"
-            y1={lerp(250, 340, scan)}
-            y2={lerp(250, 340, scan)}
+            x1="322"
+            x2="478"
+            y1={lerp(244, 332, scan)}
+            y2={lerp(244, 332, scan)}
             stroke="#FFB020"
             strokeWidth="2"
             filter="url(#glow)"
@@ -382,10 +547,10 @@ export default function SorterDevice({ p, labels, hud }: Props) {
         )}
 
         {/* Classification HUD */}
-        <g opacity={classified * (1 - range(p, 0.77, 0.79))}>
-          <path d="M372 252 h-8 v10 M428 252 h8 v10 M372 322 h-8 v-10 M428 322 h8 v-10" fill="none" stroke="#FFB020" strokeWidth="1.5" />
-          <rect x="442" y="262" width="166" height="26" rx="4" fill="#0A0C10" stroke="#FFB020" strokeOpacity="0.6" />
-          <text x="452" y="279" fontFamily="var(--font-jetbrains-mono)" fontSize="11" fill="#FFB020">
+        <g opacity={classified * (1 - range(p, 0.79, 0.81))}>
+          <path d="M372 248 h-8 v10 M428 248 h8 v10 M372 318 h-8 v-10 M428 318 h8 v-10" fill="none" stroke="#FFB020" strokeWidth="1.5" />
+          <rect x="442" y="256" width="168" height="26" rx="4" fill="#0A0C10" stroke="#FFB020" strokeOpacity="0.6" />
+          <text x="452" y="273" fontFamily="var(--font-jetbrains-mono)" fontSize="11" fill="#FFB020">
             {hud.classification}: {labels.bins[0]}
           </text>
         </g>
@@ -399,14 +564,14 @@ export default function SorterDevice({ p, labels, hud }: Props) {
         <g opacity={annotate} fontFamily="var(--font-jetbrains-mono)" fontSize="10" letterSpacing="1.5" fill="#8891A0">
           <line x1="366" y1="130" x2="300" y2="96" stroke="#FFB020" strokeOpacity="0.6" />
           <text x="220" y="92" fill="#FFB020">{labels.camera}</text>
-          <line x1="634" y1="340" x2="700" y2="300" stroke="#FFB020" strokeOpacity="0.6" />
-          <text x="704" y="298" fill="#FFB020">{labels.stepper}</text>
-          <line x1="168" y1="352" x2="110" y2="320" stroke="#FFB020" strokeOpacity="0.6" />
-          <text x="60" y="316" fill="#FFB020">{labels.servo}</text>
-          <line x1="594" y1="410" x2="700" y2="452" stroke="#FFB020" strokeOpacity="0.6" />
-          <text x="704" y="456" fill="#FFB020">{labels.hall}</text>
-          <line x1="300" y1="246" x2="236" y2="214" stroke="#FFB020" strokeOpacity="0.6" />
-          <text x="170" y="210" fill="#FFB020">{labels.hopper}</text>
+          <line x1="650" y1="418" x2="706" y2="386" stroke="#FFB020" strokeOpacity="0.6" />
+          <text x="710" y="384" fill="#FFB020">{labels.stepper}</text>
+          <line x1="168" y1="344" x2="110" y2="314" stroke="#FFB020" strokeOpacity="0.6" />
+          <text x="60" y="310" fill="#FFB020">{labels.servo}</text>
+          <line x1="408" y1="566" x2="478" y2="594" stroke="#FFB020" strokeOpacity="0.6" />
+          <text x="484" y="598" fill="#FFB020">{labels.hall}</text>
+          <line x1="310" y1="238" x2="238" y2="206" stroke="#FFB020" strokeOpacity="0.6" />
+          <text x="172" y="202" fill="#FFB020">{labels.hopper}</text>
         </g>
       </g>
     </svg>

@@ -28,6 +28,7 @@ export type TranslationContent = {
   };
   nav: {
     profile: string;
+    about: string;
     skills: string;
     projects: string;
     experience: string;
@@ -104,6 +105,7 @@ export const translations: Record<Language, TranslationContent> = {
     },
     nav: {
       profile: "Profile",
+      about: "Who I Am",
       skills: "Skills",
       projects: "Projects",
       experience: "Experience",
@@ -216,6 +218,7 @@ export const translations: Record<Language, TranslationContent> = {
     },
     nav: {
       profile: "Profil",
+      about: "Ben Kimim",
       skills: "Yetenekler",
       projects: "Projeler",
       experience: "Deneyim",
@@ -328,6 +331,7 @@ export const translations: Record<Language, TranslationContent> = {
     },
     nav: {
       profile: "Профиль",
+      about: "Кто я",
       skills: "Навыки",
       projects: "Проекты",
       experience: "Опыт",

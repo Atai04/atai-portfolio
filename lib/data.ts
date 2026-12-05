@@ -104,11 +104,11 @@ export const bootLog = [
   "> PSRAM ............ enabled",
   "> camera init ....... OK",
   "> wifi connect ...... OK",
-  "> hall sensor home .. found",
+  "> hall sensor home .. METAL (0°)",
   "> waiting for object",
   "> object detected, capturing frame",
   "> POST /v1/messages ... 200 OK",
   "> classification: PLASTIC",
-  "> motor -> bin 0, lid open",
+  "> drum +90° -> PLASTIC, lid open",
   "> status: READY",
 ];

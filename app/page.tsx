@@ -1,6 +1,7 @@
 import ChatWidget from "@/components/ChatWidget";
 import Header from "@/components/Header";
 import BuildSequence from "@/components/BuildSequence";
+import WhoIAm from "@/components/WhoIAm";
 import SaparGoShowcase from "@/components/SaparGoShowcase";
 import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
@@ -13,6 +14,7 @@ export default function Home() {
     <main>
       <Header />
       <BuildSequence />
+      <WhoIAm />
       <SaparGoShowcase />
       <Projects />
       <Skills />

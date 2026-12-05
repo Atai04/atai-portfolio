@@ -5,6 +5,7 @@ import { useLanguage } from "@/context/LanguageContext";
 
 const navKeys = [
   { href: "#profile", key: "profile" as const },
+  { href: "#about", key: "about" as const },
   { href: "#sapargo", key: "projects" as const },
   { href: "#skills", key: "skills" as const },
   { href: "#experience", key: "experience" as const },

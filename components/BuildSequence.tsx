@@ -110,17 +110,13 @@ export default function BuildSequence() {
           <div className="relative max-w-7xl mx-auto h-full">
             {/* Intro / hero */}
             <div
-              className="absolute inset-x-0 bottom-0 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2"
+              className="absolute inset-x-0 bottom-0 lg:bottom-auto lg:top-32 lg:right-[48%]"
               style={{
                 opacity: introVis,
                 transform: `translateY(${(1 - introVis) * -30}px)`,
                 pointerEvents: introVis > 0.5 ? "auto" : "none",
               }}
             >
-              <p className="font-mono text-[11px] tracking-[0.3em] text-amber uppercase mb-4">
-                <span className="text-ink/60 mr-3">{c.intro.numeral}</span>
-                {c.intro.label} · {t.profile.location}
-              </p>
               <h1 className="font-display font-bold uppercase leading-[0.86] tracking-tight text-[clamp(3rem,9vw,8.5rem)]">
                 Atai
                 <br />
