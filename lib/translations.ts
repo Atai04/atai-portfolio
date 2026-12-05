@@ -7,6 +7,7 @@ export const DEFAULT_LANGUAGE: Language = "en";
 export const STORAGE_KEY = "portfolio-language";
 
 export type ProjectId =
+  | "sapargo"
   | "waste-sorter"
   | "ai-strategy-agent"
   | "claude-chatbot"
@@ -16,6 +17,7 @@ export type SkillGroupKey =
   | "languages"
   | "aiApis"
   | "webDevelopment"
+  | "backendMobile"
   | "embeddedSystems"
   | "tools";
 
@@ -134,10 +136,17 @@ export const translations: Record<Language, TranslationContent> = {
       languages: "Languages",
       aiApis: "AI & APIs",
       webDevelopment: "Web Development",
+      backendMobile: "Backend & Mobile",
       embeddedSystems: "Embedded Systems",
       tools: "Tools",
     },
     projects: {
+      sapargo: {
+        title: "SaparGo — Tourism Super App",
+        period: "Flagship Project, 2026 · Live",
+        description:
+          "Production full-stack travel platform for Kyrgyzstan & Central Asia: Next.js 15 web + admin and Expo React Native mobile app in one TypeScript monorepo, Supabase PostgreSQL with RLS, verified payment webhooks, Telegram supplier bot and 6-language i18n.",
+      },
       "waste-sorter": {
         title: "AI-Powered Smart Waste Sorting System",
         period: "Capstone Project, 2026",
@@ -239,10 +248,17 @@ export const translations: Record<Language, TranslationContent> = {
       languages: "Diller",
       aiApis: "Yapay Zeka ve API'ler",
       webDevelopment: "Web Geliştirme",
+      backendMobile: "Backend & Mobil",
       embeddedSystems: "Gömülü Sistemler",
       tools: "Araçlar",
     },
     projects: {
+      sapargo: {
+        title: "SaparGo — Turizm Süper Uygulaması",
+        period: "Amiral Gemisi Proje, 2026 · Canlı",
+        description:
+          "Kırgızistan & Orta Asya için canlıda çalışan full-stack seyahat platformu: tek TypeScript monorepo'da Next.js 15 web + admin ve Expo React Native mobil uygulama, RLS'li Supabase PostgreSQL, doğrulanmış ödeme webhook'ları, Telegram tedarikçi botu ve 6 dilli i18n.",
+      },
       "waste-sorter": {
         title: "Yapay Zeka Destekli Akıllı Atık Ayrıştırma Sistemi",
         period: "Bitirme Projesi, 2026",
@@ -344,10 +360,17 @@ export const translations: Record<Language, TranslationContent> = {
       languages: "Языки",
       aiApis: "AI и API",
       webDevelopment: "Веб-разработка",
+      backendMobile: "Бэкенд и мобайл",
       embeddedSystems: "Встроенные системы",
       tools: "Инструменты",
     },
     projects: {
+      sapargo: {
+        title: "SaparGo — туристическое супер-приложение",
+        period: "Флагманский проект, 2026 · Онлайн",
+        description:
+          "Full-stack туристическая платформа для Кыргызстана и Центральной Азии в продакшене: веб + админка на Next.js 15 и мобильное приложение на Expo React Native в одном TypeScript-монорепозитории, Supabase PostgreSQL с RLS, проверенные платёжные вебхуки, Telegram-бот и i18n на 6 языков.",
+      },
       "waste-sorter": {
         title: "Умная система сортировки отходов с использованием ИИ",
         period: "Дипломный проект, 2026",

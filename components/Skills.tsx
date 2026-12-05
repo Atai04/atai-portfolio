@@ -1,37 +1,49 @@
 "use client";
 
 import { skillGroups } from "@/lib/data";
-import SectionLabel from "./SectionLabel";
 import { useLanguage } from "@/context/LanguageContext";
+import { cinematic } from "@/lib/cinematic";
+import { ChapterHeading, Reveal } from "./Reveal";
 
 export default function Skills() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const c = cinematic[language].toolkit;
+  const marquee = skillGroups.flatMap((g) => g.items);
 
   return (
-    <section id="skills" className="py-24 px-6 border-t border-line">
-      <div className="max-w-6xl mx-auto">
-        <SectionLabel address="0x01" title={t.sections.skills} />
+    <section id="skills" className="py-28 sm:py-36 border-t border-line overflow-hidden">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <ChapterHeading numeral={c.numeral} label={c.label} headline={c.headline} />
+      </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {skillGroups.map((group) => (
-            <div
-              key={group.key}
-              className="rounded-lg border border-line bg-surface p-6 hover:border-amber/40 transition-colors"
-            >
-              <p className="font-mono text-[11px] text-amber uppercase tracking-widest mb-4">
-                // {t.skillGroups[group.key]}
+      <div className="relative py-6 border-y border-line mb-16 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+        <div className="flex w-max animate-marquee gap-10 font-display font-bold uppercase text-4xl sm:text-6xl tracking-tight text-ink/15">
+          {[...marquee, ...marquee].map((item, i) => (
+            <span key={`${item}-${i}`} className="whitespace-nowrap">
+              {item}
+              <span className="text-amber/60 ml-10">/</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-12">
+        {skillGroups.map((group, i) => (
+          <Reveal key={group.key} delay={i * 60}>
+            <div className="border-t border-line pt-6">
+              <p className="font-mono text-[11px] text-amber uppercase tracking-[0.25em] mb-5">
+                0{i + 1} · {t.skillGroups[group.key]}
               </p>
-              <ul className="space-y-2">
+              <ul className="space-y-2.5">
                 {group.items.map((item) => (
-                  <li key={item} className="text-[14px] text-ink/90 flex items-center gap-2">
-                    <span className="h-1 w-1 rounded-full bg-muted" />
+                  <li key={item} className="font-display text-lg text-ink/90">
                     {item}
                   </li>
                 ))}
               </ul>
             </div>
-          ))}
-        </div>
+          </Reveal>
+        ))}
       </div>
     </section>
   );

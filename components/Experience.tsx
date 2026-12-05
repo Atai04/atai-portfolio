@@ -1,49 +1,43 @@
 "use client";
 
 import { experience, education } from "@/lib/data";
-import SectionLabel from "./SectionLabel";
 import { useLanguage } from "@/context/LanguageContext";
+import { cinematic } from "@/lib/cinematic";
+import { ChapterHeading, Reveal } from "./Reveal";
 
 export default function Experience() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const c = cinematic[language].record;
 
   return (
-    <section id="experience" className="py-24 px-6 border-t border-line">
-      <div className="max-w-6xl mx-auto">
-        <SectionLabel address="0x03" title={t.sections.experienceEducation} />
+    <section id="experience" className="py-28 sm:py-36 px-5 sm:px-8 border-t border-line">
+      <div className="max-w-7xl mx-auto">
+        <ChapterHeading numeral={c.numeral} label={c.label} headline={c.headline} />
 
-        <div className="grid md:grid-cols-2 gap-10">
-          <div>
-            <p className="font-mono text-[11px] text-muted uppercase tracking-widest mb-4">
-              {t.sections.experience}
-            </p>
-            {experience.map((job) => (
-              <div key={job.company} className="border-l-2 border-line pl-5">
-                <h3 className="font-display text-lg font-semibold">{t.experience.role}</h3>
-                <p className="font-mono text-[12px] text-amber mt-1">{job.company}</p>
-                <p className="font-mono text-[11px] text-muted mt-0.5">{t.experience.period}</p>
-                <ul className="mt-4 space-y-2">
-                  {t.experience.points.map((point) => (
-                    <li key={point} className="text-[14px] leading-6 text-muted flex gap-2">
-                      <span className="h-1 w-1 rounded-full bg-muted mt-2.5 shrink-0" />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+        <div className="grid md:grid-cols-2 gap-px bg-line border border-line rounded-lg overflow-hidden">
+          {experience.map((job) => (
+            <Reveal key={job.company} className="bg-bg p-8 sm:p-10 h-full">
+              <p className="font-mono text-[11px] text-muted uppercase tracking-[0.25em] mb-6">{t.sections.experience}</p>
+              <h3 className="font-display text-3xl font-semibold uppercase tracking-tight">{t.experience.role}</h3>
+              <p className="font-mono text-[12px] text-amber mt-2">{job.company}</p>
+              <p className="font-mono text-[11px] text-muted mt-1">{t.experience.period}</p>
+              <ul className="mt-6 space-y-3">
+                {t.experience.points.map((point) => (
+                  <li key={point} className="text-[15px] leading-7 text-muted flex gap-3">
+                    <span className="h-px w-4 bg-amber mt-3.5 shrink-0" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          ))}
 
-          <div>
-            <p className="font-mono text-[11px] text-muted uppercase tracking-widest mb-4">
-              {t.sections.education}
-            </p>
-            <div className="border-l-2 border-line pl-5">
-              <h3 className="font-display text-lg font-semibold">{t.education.degree}</h3>
-              <p className="font-mono text-[12px] text-teal mt-1">{education.school}</p>
-              <p className="mt-4 text-[14px] leading-6 text-muted">{t.education.detail}</p>
-            </div>
-          </div>
+          <Reveal delay={100} className="bg-bg p-8 sm:p-10 h-full">
+            <p className="font-mono text-[11px] text-muted uppercase tracking-[0.25em] mb-6">{t.sections.education}</p>
+            <h3 className="font-display text-3xl font-semibold uppercase tracking-tight">{t.education.degree}</h3>
+            <p className="font-mono text-[12px] text-teal mt-2">{education.school}</p>
+            <p className="mt-6 text-[15px] leading-7 text-muted">{t.education.detail}</p>
+          </Reveal>
         </div>
       </div>
     </section>

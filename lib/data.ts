@@ -23,6 +23,10 @@ export const skillGroups: { key: SkillGroupKey; items: string[] }[] = [
     items: ["React", "Next.js", "HTML", "CSS", "WordPress"],
   },
   {
+    key: "backendMobile",
+    items: ["Supabase / PostgreSQL", "REST APIs & Webhooks", "React Native (Expo)", "Tailwind CSS", "Turborepo"],
+  },
+  {
     key: "embeddedSystems",
     items: ["ESP32-CAM", "Arduino IDE", "Sensors & Motors", "Circuit Debugging"],
   },
@@ -31,6 +35,26 @@ export const skillGroups: { key: SkillGroupKey; items: string[] }[] = [
     items: ["Git", "GitHub", "MySQL", "Figma", "Cursor IDE"],
   },
 ];
+
+export const sapargo = {
+  live: "https://sapargo-kg.vercel.app",
+  github: "https://github.com/Atai04/sapargo",
+  image: "/projects/sapargo.png",
+  tags: [
+    "TypeScript",
+    "Next.js 15",
+    "React 19",
+    "React Native (Expo)",
+    "Supabase",
+    "PostgreSQL + RLS",
+    "Tailwind CSS",
+    "Zod",
+    "Turborepo",
+    "Stripe",
+    "Telegram Bot API",
+    "Leaflet",
+  ],
+};
 
 export const projects: {
   id: ProjectId;
@@ -41,7 +65,7 @@ export const projects: {
   {
     id: "waste-sorter",
     tags: ["C++", "ESP32-CAM", "Claude API", "Embedded Systems", "Automation"],
-    featured: true,
+    featured: false,
     link: "https://github.com/Atai04/smart-waste-sorter",
   },
   {

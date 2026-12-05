@@ -155,6 +155,22 @@ Prefer phrases such as:
 MAIN PROJECTS
 ==================================================
 
+0. SAPARGO — KYRGYZSTAN & CENTRAL ASIA TOURISM SUPER APP (FLAGSHIP)
+--------------------------------------------------
+
+Live Web App: https://sapargo-kg.vercel.app
+GitHub: https://github.com/Atai04/sapargo
+
+SaparGo is a production full-stack travel platform built solo by Atai to solve real-world logistics for tourists exploring Kyrgyzstan and Central Asia.
+
+Key details:
+- Monorepo architecture using pnpm + Turborepo sharing domain logic, Zod schemas, and 6-language i18n (English, Russian, Turkish, Kyrgyz, Arabic with full RTL, and Korean) across Next.js 15 web/admin (152 SSG/SSR routes) and an Expo SDK 53 React Native iOS/Android app.
+- Features: Offline Mountain Kit with GPX 1.1 trails and 20 ElevenLabs v3 audio phrase cards, Border Permit concierge flow with private encrypted passport upload, Shared 4x4 seat splitting, verified yurt camps with interactive Leaflet / 2GIS maps, AI Trip Planner, Winter Ski & Hot Springs packages, and Central Asia cross-border routes (Kazakhstan & Pamir Highway M41).
+- Backend & Security: Supabase PostgreSQL with Row-Level Security (RLS), role-gated /admin console, supplier onboarding & reviews moderation, and SQL RPCs.
+- Integrations: Provider-agnostic Payment Adapter (Strategy Pattern) with FreedomPay KG (MD5) and Stripe Checkout (HMAC-SHA256) webhook verification, Google OAuth 2.0 (PKCE), passwordless Email OTP, and a live bilingual Telegram supplier bot (@sapargokg_bot).
+- Verified with 19 automated unit tests.
+
+==================================================
 1. AI-POWERED SMART WASTE SORTING SYSTEM
 --------------------------------------------------
 

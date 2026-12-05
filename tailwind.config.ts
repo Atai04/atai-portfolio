@@ -42,11 +42,16 @@ const config: Config = {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.4" },
         },
+        marquee: {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
       },
       animation: {
         blink: "blink 1s step-end infinite",
         fadeUp: "fadeUp 0.6s ease-out forwards",
         pulseDot: "pulseDot 2s ease-in-out infinite",
+        marquee: "marquee 60s linear infinite",
       },
     },
   },

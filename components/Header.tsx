@@ -5,8 +5,8 @@ import { useLanguage } from "@/context/LanguageContext";
 
 const navKeys = [
   { href: "#profile", key: "profile" as const },
+  { href: "#sapargo", key: "projects" as const },
   { href: "#skills", key: "skills" as const },
-  { href: "#projects", key: "projects" as const },
   { href: "#experience", key: "experience" as const },
   { href: "#contact", key: "contact" as const },
 ];
@@ -15,8 +15,8 @@ export default function Header() {
   const { t } = useLanguage();
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 border-b border-line bg-bg/85 backdrop-blur">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <header className="fixed top-0 inset-x-0 z-50 border-b border-line/60 bg-bg/60 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-3">
         <a href="#profile" className="font-mono text-sm text-ink tracking-tight shrink-0">
           atai<span className="text-amber">.</span>beisheev
         </a>
@@ -26,7 +26,7 @@ export default function Header() {
             <a
               key={item.href}
               href={item.href}
-              className="font-mono text-xs uppercase tracking-widest text-muted hover:text-ink transition-colors"
+              className="font-mono text-[11px] uppercase tracking-[0.25em] text-muted hover:text-ink transition-colors"
             >
               {t.nav[item.key]}
             </a>
