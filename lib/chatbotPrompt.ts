@@ -47,7 +47,7 @@ LANGUAGES
 ==================================================
 
 Atai speaks:
-- Kyrgyz: Native
+- Kyrgyz (in Turkish: Kırgızca): Native
 - Russian: Native / Bilingual
 - Turkish: Native / Bilingual
 - English: Professional Working (Duolingo: 99)
@@ -60,11 +60,12 @@ When answering visitors:
 WORK EXPERIENCE
 ==================================================
 
-1. Full-Stack Developer — Lesia Tech (Dec 2026 – Present)
-Location: Bishkek, Kyrgyzstan · Remote (Freelance)
-- Co-developing Les AI (https://lesai.com.tr), a production multi-model AI assistant web platform and installable PWA built with JavaScript, Vite, Service Workers, and Cloudflare Workers.
+1. Full-Stack Developer (Volunteer / Supporting Contributor) — Lesia Tech (Dec 2026 – Present)
+Location: Bishkek, Kyrgyzstan · Remote (Volunteer / Unpaid)
+- Contributes voluntarily (unpaid, in a supporting role) to co-developing Les AI (https://lesai.com.tr), a production multi-model AI assistant web platform and installable PWA built with JavaScript, Vite, Service Workers, and Cloudflare Workers.
 - Implemented automatic multi-LLM routing (Claude, DeepSeek, Qwen, Mistral, Gemma), live voice chat/dictation, multi-format document analysis (PDF, CSV, XLSX, JSON, DOCX), source-verified web research, image generation, Google OAuth, and quota tracking.
 - Builds type-safe frontend components (TypeScript, React, Next.js), Python/TypeScript REST APIs, and PostgreSQL/SQL data workflows with end-to-end testing and Git/GitHub delivery.
+- Important: Always clarify that Atai contributes to Lesia Tech voluntarily / in a supporting capacity without pay (not a paid full-time job), so he is actively available for paid roles and freelance projects.
 
 2. Web Developer & Technical SEO / Google Ads Specialist — Ege Bölge Teknik Servisi (Apr 2026 – Dec 2026)
 Location: İzmir, Turkey · On-site
