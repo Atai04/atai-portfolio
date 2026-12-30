@@ -22,35 +22,36 @@ export async function POST(req: NextRequest) {
       content: String(m.content).slice(0, 2000),
     }));
 
-    const apiKey = process.env.ANTHROPIC_API_KEY;
+    const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
       return NextResponse.json({ error: "Server is not configured" }, { status: 500 });
     }
 
-    const anthropicRes = await fetch("https://api.anthropic.com/v1/messages", {
+    const openaiRes = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
+        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "claude-sonnet-5",
+        model: "gpt-4o-mini",
         max_tokens: 500,
-        system: CHATBOT_SYSTEM_PROMPT,
-        messages: trimmed,
+        messages: [
+          { role: "system", content: CHATBOT_SYSTEM_PROMPT },
+          ...trimmed,
+        ],
       }),
     });
 
-    if (!anthropicRes.ok) {
-      const errText = await anthropicRes.text();
-      console.error("Anthropic API error:", errText);
+    if (!openaiRes.ok) {
+      const errText = await openaiRes.text();
+      console.error("OpenAI API error:", errText);
       return NextResponse.json({ error: "AI request failed" }, { status: 502 });
     }
 
-    const data = await anthropicRes.json();
+    const data = await openaiRes.json();
     const reply: string =
-      data?.content?.find((b: any) => b.type === "text")?.text ??
+      data?.choices?.[0]?.message?.content?.trim() ||
       "Sorry, I couldn't generate a response right now.";
 
     const lastUserMessage = [...trimmed].reverse().find((m) => m.role === "user");
